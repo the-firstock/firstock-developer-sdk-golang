@@ -4,6 +4,7 @@ package Firstock
 
 const j_key = "jkey"
 const status_ok = "200"
+const status_unauthorized = "401"
 const status_internal_server_error = "500"
 
 // URLs
@@ -48,6 +49,23 @@ const cancel_gtt_order_url = base_url + "/cancelGttOrder"
 const gtt_order_book_url = base_url + "/GttOrderBook"
 const basket_order_url = base_url + "/basketOrder"
 const time_price_series_url = base_url + "/timePriceSeries"
+
+// Report URLs
+const report_account_summary_url = base_url + "/reports/accountSummary"
+const report_financial_summary_url = base_url + "/reports/finSummary"
+const report_ledger_url = base_url + "/reports/ledger"
+const report_trade_book_url = base_url + "/reports/tradeBook"
+const report_holding_statement_url = base_url + "/reports/holdingStatement"
+const report_position_statement_url = base_url + "/reports/positionStatement"
+const report_profit_loss_url = base_url + "/reports/profitLoss"
+const report_tax_profit_loss_url = base_url + "/reports/taxProfitLoss"
+const report_global_report_url = base_url + "/reports/globalReport"
+const report_dividends_url = base_url + "/reports/dividends"
+const report_contract_notes_url = base_url + "/reports/contractNotes"
+const report_contract_note_download_url = base_url + "/reports/contractNotes/download"
+const report_external_ledger_url = base_url + "/reports/externalLedger"
+const report_add_external_trade_url = base_url + "/reports/externalLedger/add"
+const report_delete_external_trade_url = base_url + "/reports/externalLedger/delete"
 
 const scheme = "wss"
 const host = "socket.firstock.in"

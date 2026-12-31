@@ -1705,6 +1705,144 @@ func (fs *firstock) CombinedHoldings(userId string) (combinedHoldingsResponse *C
 	return
 }
 
+//-------------------------------------------------------- Reports ------------------------------------------------------------------------------
+
+// fetchReport reads the jKey of userId, sends the request and converts the result into T.
+func fetchReport[T any](userId string, send func(jKey string) (map[string]interface{}, string, error)) (*T, *ErrorResponseModel) {
+	jKey, errRes := readJkey(userId)
+	if errRes != nil {
+		return nil, errRes
+	}
+
+	data, code, err := send(jKey)
+	if err != nil || code == status_internal_server_error {
+		return nil, internalServerErrorResponse()
+	}
+
+	if code != status_ok {
+		// Only 401 means the session is over. For reports, 403 means the document belongs to another client.
+		if code == status_unauthorized {
+			removeJKeyFromConfig(userId)
+		}
+		return nil, failureResponseStructure(data)
+	}
+
+	jsonData, err := json.Marshal(data)
+	if err != nil {
+		return nil, internalServerErrorResponse()
+	}
+	response := new(T)
+	if err := json.Unmarshal(jsonData, response); err != nil {
+		return nil, internalServerErrorResponse()
+	}
+	return response, nil
+}
+
+// AccountSummary returns the trade summary of the financial year as of a date
+func (fs *firstock) AccountSummary(req ReportDateRequest) (*AccountSummaryResponse, *ErrorResponseModel) {
+	return fetchReport[AccountSummaryResponse](req.UserId, func(jKey string) (map[string]interface{}, string, error) {
+		return thefirstock.AccountSummaryFunction(ReportDateRequestBody{ReportDateRequest: req, JKey: jKey})
+	})
+}
+
+// FinancialSummary returns the financial summary on a date
+func (fs *firstock) FinancialSummary(req ReportDateRequest) (*FinancialSummaryResponse, *ErrorResponseModel) {
+	return fetchReport[FinancialSummaryResponse](req.UserId, func(jKey string) (map[string]interface{}, string, error) {
+		return thefirstock.FinancialSummaryFunction(ReportDateRequestBody{ReportDateRequest: req, JKey: jKey})
+	})
+}
+
+// Ledger returns the ledger entries between two dates
+func (fs *firstock) Ledger(req LedgerRequest) (*LedgerResponse, *ErrorResponseModel) {
+	return fetchReport[LedgerResponse](req.UserId, func(jKey string) (map[string]interface{}, string, error) {
+		return thefirstock.LedgerFunction(LedgerRequestBody{LedgerRequest: req, JKey: jKey})
+	})
+}
+
+// ReportTradeBook returns the executed trades between two dates
+func (fs *firstock) ReportTradeBook(req ReportTradeBookRequest) (*ReportTradeBookResponse, *ErrorResponseModel) {
+	return fetchReport[ReportTradeBookResponse](req.UserId, func(jKey string) (map[string]interface{}, string, error) {
+		return thefirstock.ReportTradeBookFunction(ReportTradeBookRequestBody{ReportTradeBookRequest: req, JKey: jKey})
+	})
+}
+
+// HoldingStatement returns the holdings as of a date
+func (fs *firstock) HoldingStatement(req ReportDateRequest) (*HoldingStatementResponse, *ErrorResponseModel) {
+	return fetchReport[HoldingStatementResponse](req.UserId, func(jKey string) (map[string]interface{}, string, error) {
+		return thefirstock.HoldingStatementFunction(ReportDateRequestBody{ReportDateRequest: req, JKey: jKey})
+	})
+}
+
+// PositionStatement returns the open derivative positions as of a date
+func (fs *firstock) PositionStatement(req ReportDateRequest) (*PositionStatementResponse, *ErrorResponseModel) {
+	return fetchReport[PositionStatementResponse](req.UserId, func(jKey string) (map[string]interface{}, string, error) {
+		return thefirstock.PositionStatementFunction(ReportDateRequestBody{ReportDateRequest: req, JKey: jKey})
+	})
+}
+
+// ProfitLoss returns the profit and loss statement between two dates
+func (fs *firstock) ProfitLoss(req ProfitLossRequest) (*ProfitLossResponse, *ErrorResponseModel) {
+	return fetchReport[ProfitLossResponse](req.UserId, func(jKey string) (map[string]interface{}, string, error) {
+		return thefirstock.ProfitLossFunction(ProfitLossRequestBody{ProfitLossRequest: req, JKey: jKey})
+	})
+}
+
+// TaxProfitLoss returns matched trades with intraday, short term and long term profit
+func (fs *firstock) TaxProfitLoss(req TaxProfitLossRequest) (*TaxProfitLossResponse, *ErrorResponseModel) {
+	return fetchReport[TaxProfitLossResponse](req.UserId, func(jKey string) (map[string]interface{}, string, error) {
+		return thefirstock.TaxProfitLossFunction(TaxProfitLossRequestBody{TaxProfitLossRequest: req, JKey: jKey})
+	})
+}
+
+// GlobalReport returns the balances, vouchers, charges and trades of a financial year
+func (fs *firstock) GlobalReport(req FinancialYearRequest) (*GlobalReportResponse, *ErrorResponseModel) {
+	return fetchReport[GlobalReportResponse](req.UserId, func(jKey string) (map[string]interface{}, string, error) {
+		return thefirstock.GlobalReportFunction(FinancialYearRequestBody{FinancialYearRequest: req, JKey: jKey})
+	})
+}
+
+// Dividends returns the dividends of a financial year
+func (fs *firstock) Dividends(req FinancialYearRequest) (*DividendsResponse, *ErrorResponseModel) {
+	return fetchReport[DividendsResponse](req.UserId, func(jKey string) (map[string]interface{}, string, error) {
+		return thefirstock.DividendsFunction(FinancialYearRequestBody{FinancialYearRequest: req, JKey: jKey})
+	})
+}
+
+// ContractNotes lists the contract notes between two dates, one page at a time
+func (fs *firstock) ContractNotes(req ContractNotesRequest) (*ContractNotesResponse, *ErrorResponseModel) {
+	return fetchReport[ContractNotesResponse](req.UserId, func(jKey string) (map[string]interface{}, string, error) {
+		return thefirstock.ContractNotesFunction(ContractNotesRequestBody{ContractNotesRequest: req, JKey: jKey})
+	})
+}
+
+// ContractNoteDownload returns the download link of a contract note
+func (fs *firstock) ContractNoteDownload(req ContractNoteDownloadRequest) (*ContractNoteDownloadResponse, *ErrorResponseModel) {
+	return fetchReport[ContractNoteDownloadResponse](req.UserId, func(jKey string) (map[string]interface{}, string, error) {
+		return thefirstock.ContractNoteDownloadFunction(ContractNoteDownloadRequestBody{ContractNoteDownloadRequest: req, JKey: jKey})
+	})
+}
+
+// ExternalLedger lists the trades added from outside Firstock
+func (fs *firstock) ExternalLedger(req ExternalLedgerRequest) (*ExternalLedgerResponse, *ErrorResponseModel) {
+	return fetchReport[ExternalLedgerResponse](req.UserId, func(jKey string) (map[string]interface{}, string, error) {
+		return thefirstock.ExternalLedgerFunction(ExternalLedgerRequestBody{ExternalLedgerRequest: req, JKey: jKey})
+	})
+}
+
+// AddExternalTrade adds a trade to the external ledger
+func (fs *firstock) AddExternalTrade(req ExternalTradeRequest) (*ExternalTradeResponse, *ErrorResponseModel) {
+	return fetchReport[ExternalTradeResponse](req.UserId, func(jKey string) (map[string]interface{}, string, error) {
+		return thefirstock.AddExternalTradeFunction(ExternalTradeRequestBody{ExternalTradeRequest: req, JKey: jKey})
+	})
+}
+
+// DeleteExternalTrade deletes a trade from the external ledger
+func (fs *firstock) DeleteExternalTrade(req ExternalTradeRequest) (*ExternalTradeResponse, *ErrorResponseModel) {
+	return fetchReport[ExternalTradeResponse](req.UserId, func(jKey string) (map[string]interface{}, string, error) {
+		return thefirstock.DeleteExternalTradeFunction(ExternalTradeRequestBody{ExternalTradeRequest: req, JKey: jKey})
+	})
+}
+
 type FirstockAPI interface {
 	Login(reqBody LoginRequest) (loginResponse *LoginResponse, errRes *ErrorResponseModel)
 	Logout(userId string) (logoutResponse *LogoutResponse, errRes *ErrorResponseModel)
@@ -1746,6 +1884,21 @@ type FirstockAPI interface {
 	TimePriceSeriesRegularInterval(req TimePriceSeriesIntervalRequest) (timePriceSeriesRegularIntervalResponse *TimePriceSeriesRegularIntervalResponse, errRes *ErrorResponseModel)
 	TimePriceSeriesDayInterval(req TimePriceSeriesIntervalRequest) (timePriceSeriesDayIntervalResponse *TimePriceSeriesDayIntervalResponse, errRes *ErrorResponseModel)
 	CombinedHoldings(userId string) (combinedHoldingsResponse *CombinedHoldingsResponse, errRes *ErrorResponseModel)
+	AccountSummary(req ReportDateRequest) (*AccountSummaryResponse, *ErrorResponseModel)
+	FinancialSummary(req ReportDateRequest) (*FinancialSummaryResponse, *ErrorResponseModel)
+	Ledger(req LedgerRequest) (*LedgerResponse, *ErrorResponseModel)
+	ReportTradeBook(req ReportTradeBookRequest) (*ReportTradeBookResponse, *ErrorResponseModel)
+	HoldingStatement(req ReportDateRequest) (*HoldingStatementResponse, *ErrorResponseModel)
+	PositionStatement(req ReportDateRequest) (*PositionStatementResponse, *ErrorResponseModel)
+	ProfitLoss(req ProfitLossRequest) (*ProfitLossResponse, *ErrorResponseModel)
+	TaxProfitLoss(req TaxProfitLossRequest) (*TaxProfitLossResponse, *ErrorResponseModel)
+	GlobalReport(req FinancialYearRequest) (*GlobalReportResponse, *ErrorResponseModel)
+	Dividends(req FinancialYearRequest) (*DividendsResponse, *ErrorResponseModel)
+	ContractNotes(req ContractNotesRequest) (*ContractNotesResponse, *ErrorResponseModel)
+	ContractNoteDownload(req ContractNoteDownloadRequest) (*ContractNoteDownloadResponse, *ErrorResponseModel)
+	ExternalLedger(req ExternalLedgerRequest) (*ExternalLedgerResponse, *ErrorResponseModel)
+	AddExternalTrade(req ExternalTradeRequest) (*ExternalTradeResponse, *ErrorResponseModel)
+	DeleteExternalTrade(req ExternalTradeRequest) (*ExternalTradeResponse, *ErrorResponseModel)
 	InitializeWebSockets(userId string, model WebSocketModel) (errRes *ErrorResponseModel)
 	CloseWebSocket(conn *websocket.Conn) (err *ErrorResponseModel)
 	Subscribe(conn *websocket.Conn, data []string) (err *ErrorResponseModel)
@@ -1934,4 +2087,79 @@ func ModifyOcoOrder(modifyOcoOrderRequest ModifyOcoOrderRequest) (modifyOcoOrder
 
 func CancelOcoOrder(cancelOcoOrderRequest CancelOcoOrderRequest) (cancelOcoOrderResponse *OcoOrderResponse, errRes *ErrorResponseModel) {
 	return firstockAPI.CancelOcoOrder(cancelOcoOrderRequest)
+}
+
+// AccountSummary returns the trade summary of the financial year as of a date
+func AccountSummary(req ReportDateRequest) (*AccountSummaryResponse, *ErrorResponseModel) {
+	return firstockAPI.AccountSummary(req)
+}
+
+// FinancialSummary returns the financial summary on a date
+func FinancialSummary(req ReportDateRequest) (*FinancialSummaryResponse, *ErrorResponseModel) {
+	return firstockAPI.FinancialSummary(req)
+}
+
+// Ledger returns the ledger entries between two dates
+func Ledger(req LedgerRequest) (*LedgerResponse, *ErrorResponseModel) {
+	return firstockAPI.Ledger(req)
+}
+
+// ReportTradeBook returns the executed trades between two dates
+func ReportTradeBook(req ReportTradeBookRequest) (*ReportTradeBookResponse, *ErrorResponseModel) {
+	return firstockAPI.ReportTradeBook(req)
+}
+
+// HoldingStatement returns the holdings as of a date
+func HoldingStatement(req ReportDateRequest) (*HoldingStatementResponse, *ErrorResponseModel) {
+	return firstockAPI.HoldingStatement(req)
+}
+
+// PositionStatement returns the open derivative positions as of a date
+func PositionStatement(req ReportDateRequest) (*PositionStatementResponse, *ErrorResponseModel) {
+	return firstockAPI.PositionStatement(req)
+}
+
+// ProfitLoss returns the profit and loss statement between two dates
+func ProfitLoss(req ProfitLossRequest) (*ProfitLossResponse, *ErrorResponseModel) {
+	return firstockAPI.ProfitLoss(req)
+}
+
+// TaxProfitLoss returns matched trades with intraday, short term and long term profit
+func TaxProfitLoss(req TaxProfitLossRequest) (*TaxProfitLossResponse, *ErrorResponseModel) {
+	return firstockAPI.TaxProfitLoss(req)
+}
+
+// GlobalReport returns the balances, vouchers, charges and trades of a financial year
+func GlobalReport(req FinancialYearRequest) (*GlobalReportResponse, *ErrorResponseModel) {
+	return firstockAPI.GlobalReport(req)
+}
+
+// Dividends returns the dividends of a financial year
+func Dividends(req FinancialYearRequest) (*DividendsResponse, *ErrorResponseModel) {
+	return firstockAPI.Dividends(req)
+}
+
+// ContractNotes lists the contract notes between two dates, one page at a time
+func ContractNotes(req ContractNotesRequest) (*ContractNotesResponse, *ErrorResponseModel) {
+	return firstockAPI.ContractNotes(req)
+}
+
+// ContractNoteDownload returns the download link of a contract note
+func ContractNoteDownload(req ContractNoteDownloadRequest) (*ContractNoteDownloadResponse, *ErrorResponseModel) {
+	return firstockAPI.ContractNoteDownload(req)
+}
+
+// ExternalLedger lists the trades added from outside Firstock
+func ExternalLedger(req ExternalLedgerRequest) (*ExternalLedgerResponse, *ErrorResponseModel) {
+	return firstockAPI.ExternalLedger(req)
+}
+
+// AddExternalTrade adds a trade to the external ledger
+func AddExternalTrade(req ExternalTradeRequest) (*ExternalTradeResponse, *ErrorResponseModel) {
+	return firstockAPI.AddExternalTrade(req)
+}
+
+// DeleteExternalTrade deletes a trade from the external ledger
+func DeleteExternalTrade(req ExternalTradeRequest) (*ExternalTradeResponse, *ErrorResponseModel) {
+	return firstockAPI.DeleteExternalTrade(req)
 }
