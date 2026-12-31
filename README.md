@@ -545,6 +545,90 @@ cancelOcoOrder, err := Firstock.CancelOcoOrder(cancelOcoOrderRequest)
 fmt.Println("Error:", err)
 fmt.Println("Result:", cancelOcoOrder)
 
+// Reports
+// Reports are for the logged-in user, so call Login first.
+// Each report API allows one request per minute and 8 per day (IST), per user.
+// Dates use the YYYY-MM-DD format.
+// Numbers in responses are pointers and are nil when a value is not available.
+// The SDK does not retry. If AddExternalTrade or DeleteExternalTrade fails with
+// CHANGE_NOT_CONFIRMED or an internal server error, check ExternalLedger before
+// sending it again, because the change may already have been made.
+
+// AccountSummary returns the trade summary of the financial year as of a date
+accountSummary, err := Firstock.AccountSummary(Firstock.ReportDateRequest{UserId: userId, Date: "2026-04-01"})
+fmt.Println("Error:", err)
+fmt.Println("Result:", accountSummary)
+
+// FinancialSummary returns the financial summary on a date
+financialSummary, err := Firstock.FinancialSummary(Firstock.ReportDateRequest{UserId: userId, Date: "2026-04-01"})
+fmt.Println("Error:", err)
+fmt.Println("Result:", financialSummary)
+
+// Ledger returns the ledger entries between two dates
+ledger, err := Firstock.Ledger(Firstock.LedgerRequest{UserId: userId, FromDate: "2026-04-01", ToDate: "2026-06-30", Segment: "ALL"})
+fmt.Println("Error:", err)
+fmt.Println("Result:", ledger)
+
+// ReportTradeBook returns the executed trades between two dates
+reportTradeBook, err := Firstock.ReportTradeBook(Firstock.ReportTradeBookRequest{UserId: userId, FromDate: "2026-04-01", ToDate: "2026-06-30", Segment: "All"})
+fmt.Println("Error:", err)
+fmt.Println("Result:", reportTradeBook)
+
+// HoldingStatement returns the holdings as of a date
+holdingStatement, err := Firstock.HoldingStatement(Firstock.ReportDateRequest{UserId: userId, Date: "2026-04-01"})
+fmt.Println("Error:", err)
+fmt.Println("Result:", holdingStatement)
+
+// PositionStatement returns the open derivative positions as of a date
+positionStatement, err := Firstock.PositionStatement(Firstock.ReportDateRequest{UserId: userId, Date: "2026-04-01"})
+fmt.Println("Error:", err)
+fmt.Println("Result:", positionStatement)
+
+// ProfitLoss returns the profit and loss statement between two dates
+profitLoss, err := Firstock.ProfitLoss(Firstock.ProfitLossRequest{UserId: userId, FromDate: "2026-04-01", ToDate: "2026-06-30", Segment: "CM", Type: "absolute"})
+fmt.Println("Error:", err)
+fmt.Println("Result:", profitLoss)
+
+// TaxProfitLoss returns matched trades with intraday, short term and long term profit
+taxProfitLoss, err := Firstock.TaxProfitLoss(Firstock.TaxProfitLossRequest{UserId: userId, FromDate: "2026-04-01", ToDate: "2026-06-30", Segment: "CM"})
+fmt.Println("Error:", err)
+fmt.Println("Result:", taxProfitLoss)
+
+// GlobalReport returns the balances, vouchers, charges and trades of a financial year
+globalReport, err := Firstock.GlobalReport(Firstock.FinancialYearRequest{UserId: userId, FinYearStart: "2025", FinYearEnd: "2026"})
+fmt.Println("Error:", err)
+fmt.Println("Result:", globalReport)
+
+// Dividends returns the dividends of a financial year
+dividends, err := Firstock.Dividends(Firstock.FinancialYearRequest{UserId: userId, FinYearStart: "2025", FinYearEnd: "2026"})
+fmt.Println("Error:", err)
+fmt.Println("Result:", dividends)
+
+// ContractNotes lists the contract notes between two dates, one page at a time
+contractNotes, err := Firstock.ContractNotes(Firstock.ContractNotesRequest{UserId: userId, FromDate: "2026-04-01", ToDate: "2026-06-30", Page: 1, Limit: 20})
+fmt.Println("Error:", err)
+fmt.Println("Result:", contractNotes)
+
+// ContractNoteDownload returns the download link of a contract note
+contractNoteDownload, err := Firstock.ContractNoteDownload(Firstock.ContractNoteDownloadRequest{UserId: userId, DocumentName: "AB1234_1_20260401"})
+fmt.Println("Error:", err)
+fmt.Println("Result:", contractNoteDownload)
+
+// ExternalLedger lists the trades added from outside Firstock
+externalLedger, err := Firstock.ExternalLedger(Firstock.ExternalLedgerRequest{UserId: userId, FromDate: "1900-01-01", ToDate: "2026-08-13"})
+fmt.Println("Error:", err)
+fmt.Println("Result:", externalLedger)
+
+// AddExternalTrade adds a trade to the external ledger
+addExternalTrade, err := Firstock.AddExternalTrade(Firstock.ExternalTradeRequest{UserId: userId, ISIN: "INF194K01I60", Date: "2026-05-12", Quantity: "9", Rate: "3355.45", TradeType: "IPO", BuySell: "B"})
+fmt.Println("Error:", err)
+fmt.Println("Result:", addExternalTrade)
+
+// DeleteExternalTrade deletes a trade from the external ledger
+deleteExternalTrade, err := Firstock.DeleteExternalTrade(Firstock.ExternalTradeRequest{UserId: userId, ISIN: "INF194K01I60", Date: "2026-05-12", Quantity: "9", Rate: "3355.45", TradeType: "IPO", BuySell: "B"})
+fmt.Println("Error:", err)
+fmt.Println("Result:", deleteExternalTrade)
+
 //Websockets
 model := Firstock.WebSocketModel{
 		OrderData:                   orderBookData,

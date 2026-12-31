@@ -1477,3 +1477,532 @@ type PlaceOcoOrderRequest struct {
 	OrderParamsLeg1 OrderParamsLeg `json:"OrderParamsLeg1"`
 	OrderParamsLeg2 OrderParamsLeg `json:"OrderParamsLeg2"`
 }
+
+//-------------------------------------------------------- Report Requests ----------------------------------------------------------------------
+
+type ReportDateRequest struct {
+	UserId string `json:"userId"`
+	Date   string `json:"date"` // YYYY-MM-DD
+}
+
+type ReportDateRequestBody struct {
+	ReportDateRequest
+	JKey string `json:"jKey"`
+}
+
+type LedgerRequest struct {
+	UserId        string `json:"userId"`
+	FromDate      string `json:"fromDate"`
+	ToDate        string `json:"toDate"`
+	DateType      string `json:"dateType,omitempty"`      // effective (default) or voucher
+	IncludeMargin *bool  `json:"includeMargin,omitempty"` // nil means true
+	Segment       string `json:"segment,omitempty"`       // ALL (default), CM or FO
+}
+
+type LedgerRequestBody struct {
+	LedgerRequest
+	JKey string `json:"jKey"`
+}
+
+type ReportTradeBookRequest struct {
+	UserId   string `json:"userId"`
+	FromDate string `json:"fromDate"`
+	ToDate   string `json:"toDate"`
+	Segment  string `json:"segment,omitempty"` // All (default), CM or FO. Note: "All", not "ALL"
+}
+
+type ReportTradeBookRequestBody struct {
+	ReportTradeBookRequest
+	JKey string `json:"jKey"`
+}
+
+type ProfitLossRequest struct {
+	UserId   string `json:"userId"`
+	FromDate string `json:"fromDate"`
+	ToDate   string `json:"toDate"`
+	Segment  string `json:"segment,omitempty"` // CM (default) or FO
+	Type     string `json:"type,omitempty"`    // absolute (default) or indicative
+}
+
+type ProfitLossRequestBody struct {
+	ProfitLossRequest
+	JKey string `json:"jKey"`
+}
+
+type TaxProfitLossRequest struct {
+	UserId   string `json:"userId"`
+	FromDate string `json:"fromDate"`
+	ToDate   string `json:"toDate"`
+	Segment  string `json:"segment,omitempty"` // CM (default) or FO
+}
+
+type TaxProfitLossRequestBody struct {
+	TaxProfitLossRequest
+	JKey string `json:"jKey"`
+}
+
+type FinancialYearRequest struct {
+	UserId       string `json:"userId"`
+	FinYearStart string `json:"finYearStart"` // for example 2025
+	FinYearEnd   string `json:"finYearEnd"`   // the year after FinYearStart
+}
+
+type FinancialYearRequestBody struct {
+	FinancialYearRequest
+	JKey string `json:"jKey"`
+}
+
+type ContractNotesRequest struct {
+	UserId    string `json:"userId"`
+	FromDate  string `json:"fromDate"`
+	ToDate    string `json:"toDate"`
+	Page      int    `json:"page,omitempty"`      // default 1
+	Limit     int    `json:"limit,omitempty"`     // 1 to 100, default 20
+	SortBy    string `json:"sortBy,omitempty"`    // only tradingDate
+	SortOrder string `json:"sortOrder,omitempty"` // asc or desc (default)
+}
+
+type ContractNotesRequestBody struct {
+	ContractNotesRequest
+	JKey string `json:"jKey"`
+}
+
+type ContractNoteDownloadRequest struct {
+	UserId       string `json:"userId"`
+	DocumentName string `json:"documentName"` // documentName from ContractNotes
+}
+
+type ContractNoteDownloadRequestBody struct {
+	ContractNoteDownloadRequest
+	JKey string `json:"jKey"`
+}
+
+type ExternalLedgerRequest struct {
+	UserId   string `json:"userId"`
+	FromDate string `json:"fromDate"` // use 1900-01-01 to list everything
+	ToDate   string `json:"toDate"`
+}
+
+type ExternalLedgerRequestBody struct {
+	ExternalLedgerRequest
+	JKey string `json:"jKey"`
+}
+
+type ExternalTradeRequest struct {
+	UserId    string `json:"userId"`
+	ISIN      string `json:"isin"`
+	Date      string `json:"date"`
+	Quantity  string `json:"quantity"`
+	Rate      string `json:"rate"`
+	TradeType string `json:"tradeType"` // for example IPO
+	BuySell   string `json:"buySell"`   // B or S
+}
+
+type ExternalTradeRequestBody struct {
+	ExternalTradeRequest
+	JKey string `json:"jKey"`
+}
+
+//-------------------------------------------------------- Report Responses ---------------------------------------------------------------------
+// Numbers are pointers because a report returns null when a value is not available.
+
+type AccountSummaryResponse struct {
+	Status  string             `json:"status"`
+	Message string             `json:"message"`
+	Data    AccountSummaryData `json:"data"`
+}
+
+type AccountSummaryData struct {
+	Date     string               `json:"date"`
+	Total    *float64             `json:"total"`
+	PieChart []AccountSummaryItem `json:"pieChart"`
+	Fields   []AccountSummaryItem `json:"fields"`
+}
+
+type AccountSummaryItem struct {
+	Key   string   `json:"key"`
+	Label string   `json:"label"`
+	Value *float64 `json:"value"`
+}
+
+type FinancialSummaryResponse struct {
+	Status  string               `json:"status"`
+	Message string               `json:"message"`
+	Data    FinancialSummaryData `json:"data"`
+}
+
+type FinancialSummaryData struct {
+	Items []FinancialSummaryItem `json:"items"`
+}
+
+type FinancialSummaryItem struct {
+	ID          *int64   `json:"id"`
+	Item        string   `json:"item"`
+	Value       *float64 `json:"value"`
+	IsSubTotal  string   `json:"isSubTotal"`
+	ShowInGraph string   `json:"showInGraph"`
+}
+
+type LedgerResponse struct {
+	Status  string     `json:"status"`
+	Message string     `json:"message"`
+	Data    LedgerData `json:"data"`
+}
+
+type LedgerData struct {
+	Entries []LedgerEntry `json:"entries"`
+}
+
+type LedgerEntry struct {
+	VoucherDate      string   `json:"voucherDate"`
+	EffectiveDate    string   `json:"effectiveDate"`
+	Type             string   `json:"type"`
+	Exchange         string   `json:"exchange"`
+	Narration        string   `json:"narration"`
+	ReferenceNumber  string   `json:"referenceNumber"`
+	VoucherReference string   `json:"voucherReference"`
+	VoucherID        *int64   `json:"voucherId"`
+	Debit            *float64 `json:"debit"`
+	Credit           *float64 `json:"credit"`
+	Balance          *float64 `json:"balance"`
+}
+
+type ReportTradeBookResponse struct {
+	Status  string              `json:"status"`
+	Message string              `json:"message"`
+	Data    ReportTradeBookData `json:"data"`
+}
+
+type ReportTradeBookData struct {
+	Trades []ReportTrade `json:"trades"`
+}
+
+type ReportTrade struct {
+	TradeDate    string   `json:"tradeDate"`
+	OrderTime    string   `json:"orderTime"`
+	OrderNumber  string   `json:"orderNumber"`
+	Exchange     string   `json:"exchange"`
+	SecurityName string   `json:"securityName"`
+	Side         string   `json:"side"`
+	Quantity     *float64 `json:"quantity"`
+	Price        *float64 `json:"price"`
+	NetValue     *float64 `json:"netValue"`
+	Unit         *float64 `json:"unit"`
+	LotSize      *float64 `json:"lotSize"`
+	MarketLot    *float64 `json:"marketLot"`
+	ExpiryDate   string   `json:"expiryDate"`
+	Settlement   string   `json:"settlement"`
+}
+
+type HoldingStatementResponse struct {
+	Status  string               `json:"status"`
+	Message string               `json:"message"`
+	Data    HoldingStatementData `json:"data"`
+}
+
+type HoldingStatementData struct {
+	Holdings []StatementHolding `json:"holdings"`
+}
+
+type StatementHolding struct {
+	SecurityCode              string   `json:"securityCode"`
+	SecurityName              string   `json:"securityName"`
+	ISIN                      string   `json:"isin"`
+	TotalQuantity             *float64 `json:"totalQuantity"`
+	DpQuantity                *float64 `json:"dpQuantity"`
+	T1Quantity                *float64 `json:"t1Quantity"`
+	BeneficiaryQuantity       *float64 `json:"beneficiaryQuantity"`
+	MarginBeneficiaryQuantity *float64 `json:"marginBeneficiaryQuantity"`
+	MissingQuantity           *float64 `json:"missingQuantity"`
+	AverageRate               *float64 `json:"averageRate"`
+	ClosingRate               *float64 `json:"closingRate"`
+	Haircut                   *float64 `json:"haircut"`
+	CashNonCash               string   `json:"cashNonCash"`
+}
+
+type PositionStatementResponse struct {
+	Status  string                `json:"status"`
+	Message string                `json:"message"`
+	Data    PositionStatementData `json:"data"`
+}
+
+type PositionStatementData struct {
+	Positions []StatementPosition `json:"positions"`
+}
+
+type StatementPosition struct {
+	Exchange      string   `json:"exchange"`
+	ContractName  string   `json:"contractName"`
+	ExpiryDate    string   `json:"expiryDate"`
+	OpenQuantity  *float64 `json:"openQuantity"`
+	MarketLot     *float64 `json:"marketLot"`
+	AveragePrice  *float64 `json:"averagePrice"`
+	ClosingRate   *float64 `json:"closingRate"`
+	UnrealizedPnL *float64 `json:"unrealizedPnl"`
+}
+
+type ProfitLossResponse struct {
+	Status  string         `json:"status"`
+	Message string         `json:"message"`
+	Data    ProfitLossData `json:"data"`
+}
+
+type ProfitLossData struct {
+	Summary           *ProfitLossSummary `json:"summary"`
+	Charges           []ReportCharge     `json:"charges"`
+	OtherCharges      []ReportCharge     `json:"otherCharges"`
+	Scrips            []ProfitLossScrip  `json:"scrips"`
+	Trades            []MatchedTrade     `json:"trades"`
+	LedgerAdjustments []LedgerAdjustment `json:"ledgerAdjustments"`
+}
+
+type ProfitLossSummary struct {
+	RealizedProfit    *float64 `json:"realizedProfit"`
+	UnrealizedProfit  *float64 `json:"unrealizedProfit"`
+	NetRealizedProfit *float64 `json:"netRealizedProfit"`
+	TotalCharges      *float64 `json:"totalCharges"`
+	OtherCreditDebit  *float64 `json:"otherCreditDebit"`
+}
+
+type ReportCharge struct {
+	Name   string   `json:"name"`
+	Amount *float64 `json:"amount"`
+}
+
+// ProfitLossScrip holds the fields of both segments: ISIN is sent for CM, SecurityCode and Exchange for FO.
+type ProfitLossScrip struct {
+	Symbol          string   `json:"symbol"`
+	ISIN            string   `json:"isin"`
+	SecurityCode    string   `json:"securityCode"`
+	Exchange        string   `json:"exchange"`
+	BuyQuantity     *float64 `json:"buyQuantity"`
+	BuyAverageRate  *float64 `json:"buyAverageRate"`
+	BuyValue        *float64 `json:"buyValue"`
+	SellQuantity    *float64 `json:"sellQuantity"`
+	SellAverageRate *float64 `json:"sellAverageRate"`
+	SellValue       *float64 `json:"sellValue"`
+	NetQuantity     *float64 `json:"netQuantity"`
+	NetAverageRate  *float64 `json:"netAverageRate"`
+	ClosingRate     *float64 `json:"closingRate"`
+	RealizedPnL     *float64 `json:"realizedPnl"`
+	UnrealizedPnL   *float64 `json:"unrealizedPnl"`
+	ExpiryDate      string   `json:"expiryDate"`
+	StrikePrice     *float64 `json:"strikePrice"`
+	OptionType      string   `json:"optionType"`
+}
+
+type MatchedTrade struct {
+	ISIN            string   `json:"isin"`
+	SecurityCode    string   `json:"securityCode"`
+	TransactionType string   `json:"transactionType"`
+	TradeType       string   `json:"tradeType"`
+	BuyDate         string   `json:"buyDate"`
+	BuyType         string   `json:"buyType"`
+	BuyQuantity     *float64 `json:"buyQuantity"`
+	BuyValue        *float64 `json:"buyValue"`
+	SellDate        string   `json:"sellDate"`
+	SellType        string   `json:"sellType"`
+	SellQuantity    *float64 `json:"sellQuantity"`
+	SellValue       *float64 `json:"sellValue"`
+}
+
+type LedgerAdjustment struct {
+	VoucherDate     string   `json:"voucherDate"`
+	Type            string   `json:"type"`
+	Narration       string   `json:"narration"`
+	ReferenceNumber string   `json:"referenceNumber"`
+	DebitAmount     *float64 `json:"debitAmount"`
+	CreditAmount    *float64 `json:"creditAmount"`
+}
+
+type TaxProfitLossResponse struct {
+	Status  string            `json:"status"`
+	Message string            `json:"message"`
+	Data    TaxProfitLossData `json:"data"`
+}
+
+type TaxProfitLossData struct {
+	Trades            []TaxTrade            `json:"trades"`
+	Summary           *TaxProfitLossSummary `json:"summary"`
+	Charges           []ReportCharge        `json:"charges"`
+	OtherCharges      []ReportCharge        `json:"otherCharges"`
+	LedgerAdjustments []LedgerAdjustment    `json:"ledgerAdjustments"`
+}
+
+type TaxTrade struct {
+	ISIN            string   `json:"isin"`
+	SecurityCode    string   `json:"securityCode"`
+	TransactionType string   `json:"transactionType"`
+	TradeType       string   `json:"tradeType"`
+	BuyDate         string   `json:"buyDate"`
+	BuyType         string   `json:"buyType"`
+	BuyQuantity     *float64 `json:"buyQuantity"`
+	BuyValue        *float64 `json:"buyValue"`
+	SellDate        string   `json:"sellDate"`
+	SellType        string   `json:"sellType"`
+	SellQuantity    *float64 `json:"sellQuantity"`
+	SellValue       *float64 `json:"sellValue"`
+	FairMarketValue *float64 `json:"fairMarketValue"`
+	ProfitLoss      *float64 `json:"profitLoss"`
+}
+
+type TaxProfitLossSummary struct {
+	RealizedProfit    *float64 `json:"realizedProfit"`
+	UnrealizedProfit  *float64 `json:"unrealizedProfit"`
+	NetRealizedProfit *float64 `json:"netRealizedProfit"`
+	IntradayProfit    *float64 `json:"intradayProfit"`
+	ShortTermProfit   *float64 `json:"shortTermProfit"`
+	LongTermProfit    *float64 `json:"longTermProfit"`
+	IntradayTurnover  *float64 `json:"intradayTurnover"`
+	ShortTermTurnover *float64 `json:"shortTermTurnover"`
+	LongTermTurnover  *float64 `json:"longTermTurnover"`
+	TotalCharges      *float64 `json:"totalCharges"`
+	OtherCreditDebit  *float64 `json:"otherCreditDebit"`
+}
+
+type GlobalReportResponse struct {
+	Status  string           `json:"status"`
+	Message string           `json:"message"`
+	Data    GlobalReportData `json:"data"`
+}
+
+type GlobalReportData struct {
+	Summary          *GlobalReportSummary `json:"summary"`
+	Receipts         []GlobalVoucher      `json:"receipts"`
+	Payments         []GlobalVoucher      `json:"payments"`
+	EquityTotals     *EquityTotals        `json:"equityTotals"`
+	DerivativeTotals *DerivativeTotals    `json:"derivativeTotals"`
+	OtherCharges     []ReportCharge       `json:"otherCharges"`
+	EquityTrades     []GlobalTrade        `json:"equityTrades"`
+	DerivativeTrades []GlobalTrade        `json:"derivativeTrades"`
+}
+
+type GlobalReportSummary struct {
+	OpeningBalance    *float64 `json:"openingBalance"`
+	ClosingBalance    *float64 `json:"closingBalance"`
+	Receipts          *float64 `json:"receipts"`
+	Payments          *float64 `json:"payments"`
+	Equity            *float64 `json:"equity"`
+	FuturesAndOptions *float64 `json:"futuresAndOptions"`
+	Currency          *float64 `json:"currency"`
+	Commodity         *float64 `json:"commodity"`
+	Others            *float64 `json:"others"`
+}
+
+type GlobalVoucher struct {
+	VoucherDate     string   `json:"voucherDate"`
+	ReferenceNumber string   `json:"referenceNumber"`
+	Amount          *float64 `json:"amount"`
+}
+
+type EquityTotals struct {
+	TotalBuyValue   *float64 `json:"totalBuyValue"`
+	TotalSellValue  *float64 `json:"totalSellValue"`
+	NetValue        *float64 `json:"netValue"`
+	Charges         *float64 `json:"charges"`
+	TotalObligation *float64 `json:"totalObligation"`
+}
+
+type DerivativeTotals struct {
+	FutureBuyValue  *float64 `json:"futureBuyValue"`
+	FutureSellValue *float64 `json:"futureSellValue"`
+	NetFutureValue  *float64 `json:"netFutureValue"`
+	OptionBuyValue  *float64 `json:"optionBuyValue"`
+	OptionSellValue *float64 `json:"optionSellValue"`
+	NetOptionValue  *float64 `json:"netOptionValue"`
+	Charges         *float64 `json:"charges"`
+	TotalObligation *float64 `json:"totalObligation"`
+}
+
+type GlobalTrade struct {
+	SecurityCode   string   `json:"securityCode"`
+	SecurityName   string   `json:"securityName"`
+	InstrumentType string   `json:"instrumentType"`
+	ExpiryDate     string   `json:"expiryDate"`
+	StrikePrice    *float64 `json:"strikePrice"`
+	OptionType     string   `json:"optionType"`
+	BuyQuantity    *float64 `json:"buyQuantity"`
+	BuyValue       *float64 `json:"buyValue"`
+	SellQuantity   *float64 `json:"sellQuantity"`
+	SellValue      *float64 `json:"sellValue"`
+}
+
+type DividendsResponse struct {
+	Status  string        `json:"status"`
+	Message string        `json:"message"`
+	Data    DividendsData `json:"data"`
+}
+
+type DividendsData struct {
+	FinancialYear       string     `json:"financialYear"`
+	FromDate            string     `json:"fromDate"`
+	ToDate              string     `json:"toDate"`
+	TotalDividendAmount *float64   `json:"totalDividendAmount"`
+	Dividends           []Dividend `json:"dividends"`
+}
+
+type Dividend struct {
+	Symbol           string   `json:"symbol"`
+	CompanyName      string   `json:"companyName"`
+	ISIN             string   `json:"isin"`
+	AnnouncementDate string   `json:"announcementDate"`
+	ExDate           string   `json:"exDate"`
+	RecordDate       string   `json:"recordDate"`
+	PayDate          string   `json:"payDate"`
+	Quantity         *float64 `json:"quantity"`
+	AmountPerShare   *float64 `json:"amountPerShare"`
+	TotalAmount      *float64 `json:"totalAmount"`
+}
+
+type ContractNotesResponse struct {
+	Status  string            `json:"status"`
+	Message string            `json:"message"`
+	Data    ContractNotesData `json:"data"`
+}
+
+type ContractNotesData struct {
+	ContractNotes []ContractNote          `json:"contractNotes"`
+	Pagination    ContractNotesPagination `json:"pagination"`
+}
+
+type ContractNote struct {
+	DocumentName string `json:"documentName"`
+	TradingDate  string `json:"tradingDate"`
+	CreatedAt    string `json:"createdAt"`
+	UpdatedAt    string `json:"updatedAt"`
+}
+
+type ContractNotesPagination struct {
+	Page       int `json:"page"`
+	Limit      int `json:"limit"`
+	TotalCount int `json:"totalCount"`
+	TotalPages int `json:"totalPages"`
+}
+
+type ContractNoteDownloadResponse struct {
+	Status  string                   `json:"status"`
+	Message string                   `json:"message"`
+	Data    ContractNoteDownloadData `json:"data"`
+}
+
+type ContractNoteDownloadData struct {
+	DocumentName string `json:"documentName"`
+	URL          string `json:"url"`
+}
+
+type ExternalLedgerResponse struct {
+	Status  string             `json:"status"`
+	Message string             `json:"message"`
+	Data    ExternalLedgerData `json:"data"`
+}
+
+// Entries are maps because they use the column names of the report service, which are not fixed by the API.
+type ExternalLedgerData struct {
+	Entries []map[string]interface{} `json:"entries"`
+}
+
+// ExternalTradeResponse is returned on adding or deleting an external trade. It has no data.
+type ExternalTradeResponse struct {
+	Status  string `json:"status"`
+	Message string `json:"message"`
+}

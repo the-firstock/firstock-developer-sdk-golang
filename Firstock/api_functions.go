@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"strconv"
+	"time"
 )
 
 type apifunctions struct{}
@@ -1035,4 +1036,97 @@ func (fs *apifunctions) CombinedHoldingsFunction(req BaseRequest) (combinedHoldi
 
 	statusCode = strconv.Itoa(resp.StatusCode)
 	return
+}
+
+//-------------------------------------------------------- Reports ------------------------------------------------------------------------------
+
+// Reports can take long to generate, so allow more time than usual but never wait forever.
+var reportsHTTPClient = &http.Client{Timeout: 60 * time.Second}
+
+// postReport sends a report request and decodes the response. It never retries:
+// reports are rate limited, and adding or deleting an external trade is not safe to repeat.
+func postReport(url string, req interface{}) (reportResponse map[string]interface{}, statusCode string, err error) {
+
+	jsonPayload, err := json.Marshal(req)
+	if err != nil {
+		return nil, "500", fmt.Errorf("failed to marshal payload: %w", err)
+	}
+
+	resp, err := reportsHTTPClient.Post(url, "application/json", bytes.NewBuffer(jsonPayload))
+	if err != nil {
+		return nil, "500", fmt.Errorf("HTTP request failed: %w", err)
+	}
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, "500", fmt.Errorf("failed to read response body: %w", err)
+	}
+
+	if err := json.Unmarshal(body, &reportResponse); err != nil {
+		return nil, "500", fmt.Errorf("failed to parse response: %w", err)
+	}
+
+	statusCode = strconv.Itoa(resp.StatusCode)
+	return
+}
+
+func (fs *apifunctions) AccountSummaryFunction(req ReportDateRequestBody) (map[string]interface{}, string, error) {
+	return postReport(report_account_summary_url, req)
+}
+
+func (fs *apifunctions) FinancialSummaryFunction(req ReportDateRequestBody) (map[string]interface{}, string, error) {
+	return postReport(report_financial_summary_url, req)
+}
+
+func (fs *apifunctions) LedgerFunction(req LedgerRequestBody) (map[string]interface{}, string, error) {
+	return postReport(report_ledger_url, req)
+}
+
+func (fs *apifunctions) ReportTradeBookFunction(req ReportTradeBookRequestBody) (map[string]interface{}, string, error) {
+	return postReport(report_trade_book_url, req)
+}
+
+func (fs *apifunctions) HoldingStatementFunction(req ReportDateRequestBody) (map[string]interface{}, string, error) {
+	return postReport(report_holding_statement_url, req)
+}
+
+func (fs *apifunctions) PositionStatementFunction(req ReportDateRequestBody) (map[string]interface{}, string, error) {
+	return postReport(report_position_statement_url, req)
+}
+
+func (fs *apifunctions) ProfitLossFunction(req ProfitLossRequestBody) (map[string]interface{}, string, error) {
+	return postReport(report_profit_loss_url, req)
+}
+
+func (fs *apifunctions) TaxProfitLossFunction(req TaxProfitLossRequestBody) (map[string]interface{}, string, error) {
+	return postReport(report_tax_profit_loss_url, req)
+}
+
+func (fs *apifunctions) GlobalReportFunction(req FinancialYearRequestBody) (map[string]interface{}, string, error) {
+	return postReport(report_global_report_url, req)
+}
+
+func (fs *apifunctions) DividendsFunction(req FinancialYearRequestBody) (map[string]interface{}, string, error) {
+	return postReport(report_dividends_url, req)
+}
+
+func (fs *apifunctions) ContractNotesFunction(req ContractNotesRequestBody) (map[string]interface{}, string, error) {
+	return postReport(report_contract_notes_url, req)
+}
+
+func (fs *apifunctions) ContractNoteDownloadFunction(req ContractNoteDownloadRequestBody) (map[string]interface{}, string, error) {
+	return postReport(report_contract_note_download_url, req)
+}
+
+func (fs *apifunctions) ExternalLedgerFunction(req ExternalLedgerRequestBody) (map[string]interface{}, string, error) {
+	return postReport(report_external_ledger_url, req)
+}
+
+func (fs *apifunctions) AddExternalTradeFunction(req ExternalTradeRequestBody) (map[string]interface{}, string, error) {
+	return postReport(report_add_external_trade_url, req)
+}
+
+func (fs *apifunctions) DeleteExternalTradeFunction(req ExternalTradeRequestBody) (map[string]interface{}, string, error) {
+	return postReport(report_delete_external_trade_url, req)
 }
